@@ -161,6 +161,8 @@ jobs:
           level: info
           filter_mode: added
           reporter: github-pr-review
+          exclude: |
+            ./images/rust-cross/config.sub
 
   detect-secrets:
     name: Lint - detect-secrets
