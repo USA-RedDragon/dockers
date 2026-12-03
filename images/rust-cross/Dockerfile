@@ -143,13 +143,20 @@ ARG OSXCROSS_SHA=e6ab3fa7423f9235ce9ed6381d6d3af191b46b59
 ARG DARWIN_SDK_VERSION=26.4
 ARG DARWIN_OSX_VERSION_MIN=10.13
 
+RUN --mount=type=secret,id=DARWIN_SDK_URL --mount=type=secret,id=IOS_SDK_URL --mount=type=secret,id=IOS_SIMULATOR_SDK_URL \
+    for s in DARWIN_SDK_URL IOS_SDK_URL IOS_SIMULATOR_SDK_URL; do \
+        f=/run/secrets/$s; \
+        if [ ! -s "$f" ]; then echo "secret $s is missing or empty" >&2; exit 1; fi; \
+        case "$(cat "$f")" in https://*) ;; *) echo "secret $s does not start with https:// ($(wc -c < "$f") bytes)" >&2; exit 1 ;; esac; \
+    done
+
 RUN --mount=type=secret,id=DARWIN_SDK_URL \
     mkdir -p /tmp/osxcross && cd /tmp/osxcross \
     && git init . \
     && git remote add origin https://github.com/tpoechtrager/osxcross.git \
     && git fetch --depth 1 origin ${OSXCROSS_SHA} \
     && git checkout FETCH_HEAD \
-    && curl -sLo tarballs/MacOSX${DARWIN_SDK_VERSION}.sdk.tar.bz2 "$(cat /run/secrets/DARWIN_SDK_URL)" \
+    && curl -fsSLo tarballs/MacOSX${DARWIN_SDK_VERSION}.sdk.tar.bz2 "$(cat /run/secrets/DARWIN_SDK_URL)" \
     && sed -i '/\*) echo "Unsupported SDK"/i\  26.4*) TARGET=darwin25.4;   SUPPORTED_ARCHS="arm64 arm64e x86_64 x86_64h"; NEED_TAPI_SUPPORT=1; OSX_VERSION_MIN_INT=10.13 ;;' build.sh \
     && UNATTENDED=1 SDK_VERSION="${DARWIN_SDK_VERSION}" OSX_VERSION_MIN="${DARWIN_OSX_VERSION_MIN}" ./build.sh \
     && mv target /opt/osxcross && mv tools /opt/osxcross/ \
