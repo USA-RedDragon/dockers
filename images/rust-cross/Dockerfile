@@ -272,33 +272,29 @@ RUN apt-get update && \
         unzip \
     && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-RUN dpkg --add-architecture arm64 && \
-    dpkg --add-architecture armhf && \
-    dpkg --add-architecture i386 && \
-    dpkg --add-architecture riscv64 && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-        openjdk-21-jdk-headless \
-        pkg-config \
-        gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
-        gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
-        gcc-riscv64-linux-gnu g++-riscv64-linux-gnu \
-        libasound2-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-        libwayland-dev libxkbcommon-dev libudev-dev \
-        libasound2-dev:arm64 libx11-dev:arm64 libxcursor-dev:arm64 \
-        libxrandr-dev:arm64 libxi-dev:arm64 libwayland-dev:arm64 \
-        libxkbcommon-dev:arm64 libudev-dev:arm64 \
-        libasound2-dev:armhf libx11-dev:armhf libxcursor-dev:armhf \
-        libxrandr-dev:armhf libxi-dev:armhf libwayland-dev:armhf \
-        libxkbcommon-dev:armhf libudev-dev:armhf \
-        libasound2-dev:i386 libx11-dev:i386 libxcursor-dev:i386 \
-        libxrandr-dev:i386 libxi-dev:i386 libwayland-dev:i386 \
-        libxkbcommon-dev:i386 libudev-dev:i386 \
-        libasound2-dev:riscv64 libx11-dev:riscv64 libxcursor-dev:riscv64 \
-        libxrandr-dev:riscv64 libxi-dev:riscv64 libwayland-dev:riscv64 \
-        libxkbcommon-dev:riscv64 libudev-dev:riscv64 \
-        clang libclang-dev libc6-dev-i386 lib32gcc-14-dev \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# Debian serves no i386 packages to an arm64 host, so the i386 sysroot
+# (i686-unknown-linux-gnu) is only installed in the amd64 image.
+RUN set -eux; \
+    archs="arm64 armhf riscv64"; \
+    libs="libasound2-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libwayland-dev libxkbcommon-dev libudev-dev"; \
+    pkgs="openjdk-21-jdk-headless pkg-config gcc-aarch64-linux-gnu g++-aarch64-linux-gnu gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf gcc-riscv64-linux-gnu g++-riscv64-linux-gnu clang libclang-dev"; \
+    if [ "${TARGETARCH}" = "amd64" ]; then \
+        archs="$archs i386"; \
+        pkgs="$pkgs libc6-dev-i386 lib32gcc-14-dev"; \
+    fi; \
+    for a in $archs; do \
+        dpkg --add-architecture "$a"; \
+    done; \
+    apt-get update; \
+    for a in arm64 armhf i386 riscv64; do \
+        case " $archs " in *" $a "*) ;; *) continue ;; esac; \
+        for l in $libs; do pkgs="$pkgs $l:$a"; done; \
+    done; \
+    if [ "${TARGETARCH}" = "amd64" ]; then \
+        for l in $libs; do pkgs="$pkgs $l"; done; \
+    fi; \
+    apt-get install -y --no-install-recommends $pkgs; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-${TARGETARCH}
 
 ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=x86_64-linux-musl-gcc \
