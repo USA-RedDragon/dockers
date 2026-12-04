@@ -85,7 +85,7 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@ff5d8c9d1d9fda2d1ca4cb4325987a429db9a85a # v2.0.39
+    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@0fb93b8f577291dce0643e2d0eb796d77ad62e3d # arm-runner fix, reusable-actions#10
     with:
       push: ${{ github.event_name != 'pull_request' }}
       context: images/${{ matrix.image }}
@@ -97,9 +97,9 @@ jobs:
       platforms: ${{ ( matrix.image != 'foldingathome-amd' && matrix.image != 'foldingathome-nvidia' && matrix.image != 'foldingathome-nvidia-salad' && matrix.image != 'archlinux-pkgbuild' && matrix.image != 'symmetricds' && matrix.image != 'siril' ) && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
     secrets:
       secrets: |
-        DARWIN_SDK_URL="${{ ( matrix.image == 'rust-cross' ) && secrets.DARWIN_SDK_URL || '' }}"
-        IOS_SDK_URL="${{ ( matrix.image == 'rust-cross' ) && secrets.IOS_SDK_URL || '' }}"
-        IOS_SIMULATOR_SDK_URL="${{ ( matrix.image == 'rust-cross' ) && secrets.IOS_SIMULATOR_SDK_URL || '' }}"
+        DARWIN_SDK_URL=${{ ( matrix.image == 'rust-cross' ) && secrets.DARWIN_SDK_URL || '' }}
+        IOS_SDK_URL=${{ ( matrix.image == 'rust-cross' ) && secrets.IOS_SDK_URL || '' }}
+        IOS_SIMULATOR_SDK_URL=${{ ( matrix.image == 'rust-cross' ) && secrets.IOS_SIMULATOR_SDK_URL || '' }}
 
   docker-results:
     if: always()

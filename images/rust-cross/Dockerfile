@@ -1,4 +1,4 @@
-FROM debian:13.7-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a AS toolchain-base
+FROM debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS toolchain-base
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -11,16 +11,13 @@ ARG MUSL_CROSS_MAKE_VERSION=v0.9.11
 RUN git clone --single-branch --branch ${MUSL_CROSS_MAKE_VERSION} --depth 1 https://github.com/richfelker/musl-cross-make.git /build/musl-cross-make
 WORKDIR /build/musl-cross-make
 
-# git.savannah.gnu.org (musl-cross-make's config.sub source) is frequently down.
-# Pre-seed the EXACT pinned revision (3d5db9ebe860) from Software Heritage, which
-# is content-addressed by the same sha1 musl-cross-make verifies. Because the file
-# then already exists, make's download rule (an order-only prereq) never runs, so
-# savannah is never contacted — but it's byte-identical to the pin, not a rolling
-# gcc config.sub. The sha1 check keeps it honest if SWH ever changes.
-RUN mkdir -p sources && \
-    curl -fSL --retry 5 -o sources/config.sub \
-      "https://archive.softwareheritage.org/api/1/content/sha1:7d66e32bb3cce017e1cc9bef59fb6f8271fb7fec/raw/" && \
-    echo "7d66e32bb3cce017e1cc9bef59fb6f8271fb7fec  sources/config.sub" | sha1sum -c -
+# git.savannah.gnu.org (musl-cross-make's config.sub source) is frequently down,
+# and Software Heritage's API refuses GitHub runners (HTTP errors, curl exit 22).
+# config.sub at the EXACT pinned revision (3d5db9ebe860) is kept beside this
+# Dockerfile. Because the file then already exists, make's download rule (an
+# order-only prereq) never runs. The sha1 check is the one musl-cross-make uses.
+COPY config.sub sources/config.sub
+RUN echo "7d66e32bb3cce017e1cc9bef59fb6f8271fb7fec  sources/config.sub" | sha1sum -c -
 
 RUN printf '%s\n' \
     'COMMON_CONFIG += --disable-nls' \
@@ -93,7 +90,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends bzip2 rsync xz-
 # renovate: datasource=github-tags depName=alsa-project/alsa-lib
 ARG ALSA_LIB_VERSION=1.2.16
 # renovate: datasource=github-releases depName=eudev-project/eudev
-ARG EUDEV_VERSION=3.2.14
+ARG EUDEV_VERSION=3.3.0
 ARG LINUX_VERSION=4.19.325
 
 RUN set -eux; \
@@ -129,7 +126,7 @@ RUN set -eux; \
     done; \
     rm -rf "$ksrc"
 
-FROM debian:13.7-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a AS build-osxcross
+FROM debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build-osxcross
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -146,13 +143,20 @@ ARG OSXCROSS_SHA=e6ab3fa7423f9235ce9ed6381d6d3af191b46b59
 ARG DARWIN_SDK_VERSION=26.4
 ARG DARWIN_OSX_VERSION_MIN=10.13
 
+RUN --mount=type=secret,id=DARWIN_SDK_URL --mount=type=secret,id=IOS_SDK_URL --mount=type=secret,id=IOS_SIMULATOR_SDK_URL \
+    for s in DARWIN_SDK_URL IOS_SDK_URL IOS_SIMULATOR_SDK_URL; do \
+        f=/run/secrets/$s; \
+        if [ ! -s "$f" ]; then echo "secret $s is missing or empty" >&2; exit 1; fi; \
+        case "$(cat "$f")" in https://*) ;; *) echo "secret $s does not start with https:// ($(wc -c < "$f") bytes)" >&2; exit 1 ;; esac; \
+    done
+
 RUN --mount=type=secret,id=DARWIN_SDK_URL \
     mkdir -p /tmp/osxcross && cd /tmp/osxcross \
     && git init . \
     && git remote add origin https://github.com/tpoechtrager/osxcross.git \
     && git fetch --depth 1 origin ${OSXCROSS_SHA} \
     && git checkout FETCH_HEAD \
-    && curl -sLo tarballs/MacOSX${DARWIN_SDK_VERSION}.sdk.tar.bz2 "$(cat /run/secrets/DARWIN_SDK_URL)" \
+    && curl -fsSLo tarballs/MacOSX${DARWIN_SDK_VERSION}.sdk.tar.bz2 "$(cat /run/secrets/DARWIN_SDK_URL)" \
     && sed -i '/\*) echo "Unsupported SDK"/i\  26.4*) TARGET=darwin25.4;   SUPPORTED_ARCHS="arm64 arm64e x86_64 x86_64h"; NEED_TAPI_SUPPORT=1; OSX_VERSION_MIN_INT=10.13 ;;' build.sh \
     && UNATTENDED=1 SDK_VERSION="${DARWIN_SDK_VERSION}" OSX_VERSION_MIN="${DARWIN_OSX_VERSION_MIN}" ./build.sh \
     && mv target /opt/osxcross && mv tools /opt/osxcross/ \
@@ -165,7 +169,7 @@ RUN --mount=type=secret,id=IOS_SDK_URL \
 RUN --mount=type=secret,id=IOS_SIMULATOR_SDK_URL \
     curl -fsSL "$(cat /run/secrets/IOS_SIMULATOR_SDK_URL)" | tar -xj -C /opt/ios-sdk
 
-FROM rust:1.98.1-slim-trixie@sha256:f47a8de237dcbb0b0ce1099901e60a89728e3d51f24e664b40e947171538ade7
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -268,33 +272,29 @@ RUN apt-get update && \
         unzip \
     && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-RUN dpkg --add-architecture arm64 && \
-    dpkg --add-architecture armhf && \
-    dpkg --add-architecture i386 && \
-    dpkg --add-architecture riscv64 && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-        openjdk-21-jdk-headless \
-        pkg-config \
-        gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
-        gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
-        gcc-riscv64-linux-gnu g++-riscv64-linux-gnu \
-        libasound2-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-        libwayland-dev libxkbcommon-dev libudev-dev \
-        libasound2-dev:arm64 libx11-dev:arm64 libxcursor-dev:arm64 \
-        libxrandr-dev:arm64 libxi-dev:arm64 libwayland-dev:arm64 \
-        libxkbcommon-dev:arm64 libudev-dev:arm64 \
-        libasound2-dev:armhf libx11-dev:armhf libxcursor-dev:armhf \
-        libxrandr-dev:armhf libxi-dev:armhf libwayland-dev:armhf \
-        libxkbcommon-dev:armhf libudev-dev:armhf \
-        libasound2-dev:i386 libx11-dev:i386 libxcursor-dev:i386 \
-        libxrandr-dev:i386 libxi-dev:i386 libwayland-dev:i386 \
-        libxkbcommon-dev:i386 libudev-dev:i386 \
-        libasound2-dev:riscv64 libx11-dev:riscv64 libxcursor-dev:riscv64 \
-        libxrandr-dev:riscv64 libxi-dev:riscv64 libwayland-dev:riscv64 \
-        libxkbcommon-dev:riscv64 libudev-dev:riscv64 \
-        clang libclang-dev libc6-dev-i386 lib32gcc-14-dev \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# Debian serves no i386 packages to an arm64 host, so the i386 sysroot
+# (i686-unknown-linux-gnu) is only installed in the amd64 image.
+RUN set -eux; \
+    archs="arm64 armhf riscv64"; \
+    libs="libasound2-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libwayland-dev libxkbcommon-dev libudev-dev"; \
+    pkgs="openjdk-21-jdk-headless pkg-config gcc-aarch64-linux-gnu g++-aarch64-linux-gnu gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf gcc-riscv64-linux-gnu g++-riscv64-linux-gnu clang libclang-dev"; \
+    if [ "${TARGETARCH}" = "amd64" ]; then \
+        archs="$archs i386"; \
+        pkgs="$pkgs libc6-dev-i386 lib32gcc-14-dev"; \
+    fi; \
+    for a in $archs; do \
+        dpkg --add-architecture "$a"; \
+    done; \
+    apt-get update; \
+    for a in arm64 armhf i386 riscv64; do \
+        case " $archs " in *" $a "*) ;; *) continue ;; esac; \
+        for l in $libs; do pkgs="$pkgs $l:$a"; done; \
+    done; \
+    if [ "${TARGETARCH}" = "amd64" ]; then \
+        for l in $libs; do pkgs="$pkgs $l"; done; \
+    fi; \
+    apt-get install -y --no-install-recommends $pkgs; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-${TARGETARCH}
 
 ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=x86_64-linux-musl-gcc \
@@ -395,7 +395,7 @@ RUN apt-get update && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # renovate: datasource=crate depName=wasm-pack
-ARG WASM_PACK_VERSION=0.15.0
+ARG WASM_PACK_VERSION=0.15.1
 RUN cargo install wasm-pack --version "${WASM_PACK_VERSION}" --locked
 
 # renovate: datasource=crate depName=cargo-ndk
@@ -405,7 +405,7 @@ RUN cargo install cargo-ndk --version "${CARGO_NDK_VERSION}" --locked
 # renovate: datasource=github-releases depName=ziglang/zig
 ARG ZIG_VERSION=0.15.1
 # renovate: datasource=crate depName=cargo-zigbuild
-ARG CARGO_ZIGBUILD_VERSION=0.23.4
+ARG CARGO_ZIGBUILD_VERSION=0.24.1
 ARG TARGETARCH
 RUN apt-get update && \
     apt-get install -y --no-install-recommends curl xz-utils && \
