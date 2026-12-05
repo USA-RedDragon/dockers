@@ -1,7 +1,7 @@
 # Squallar CI runner: arc-runner plus the Rust toolchain, wasm tooling, GPU
 # and audio libs, headless browsers, and the xar/autotools chain that the
 # rustdar workflows (test, web, clippy, build) expect on squallar-runner-set-*.
-FROM ghcr.io/usa-reddragon/arc-runner:2.338.2@sha256:2b23e9b93ab449ac664ecd134b8adbe9f6a342f90622f673cf895cdc00b073e4
+FROM ghcr.io/usa-reddragon/arc-runner:2.338.2@sha256:76fa3c5fa9c519080ebad152b65983107f608f8e18e4099ddc5da381e98bf5cd
 
 ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
@@ -58,7 +58,7 @@ USER runner
 ARG RUSTUP_VERSION=1.29.3
 
 # renovate: datasource=github-releases depName=rust-lang/rust
-ARG RUST_VERSION=1.100.0
+ARG RUST_VERSION=1.100.1
 ARG RUST_NIGHTLY=nightly-2026-08-15
 
 ENV RUSTUP_HOME=/home/runner/.rustup \
