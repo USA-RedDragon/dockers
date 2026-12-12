@@ -54,7 +54,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: reviewdog/action-hadolint@a3bc84c51f4ddbcbc5b91d950d0b66c15c88b113 # v1.56.0
+      - uses: reviewdog/action-hadolint@a1cdd83bb88786e06c66709a6c7e0862c4ba575e # v1.57.0
         with:
           reporter: github-pr-review
           github_token: ${{ secrets.github_token }}
@@ -123,7 +123,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint - Yamllint
-        uses: reviewdog/action-yamllint@020fba38ce9fed550c704d933aeeb7d6360f7d47 # v1.26.0
+        uses: reviewdog/action-yamllint@b2c5cf322ce44e2ef076279842f3feb41ae92a70 # v1.26.1
         with:
           github_token: ${{ secrets.github_token }}
           fail_level: error
@@ -171,7 +171,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint - detect-secrets
-        uses: reviewdog/action-detect-secrets@1939918bdb67fa18bf7cb6e73af72e995f606f92 # v0.32.0
+        uses: reviewdog/action-detect-secrets@6fbf3b5b805afaaf5f176714452e80dcaeca53da # v0.32.1
         with:
           github_token: ${{ secrets.github_token }}
           fail_level: error
