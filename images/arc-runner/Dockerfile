@@ -1,4 +1,4 @@
-FROM ghcr.io/falcondev-oss/actions-runner:2.338.2@sha256:462ebdbc95fabf0bdf264ffe02ff5182665c6d99ac0f870b67d7f649c1ef1746
+FROM ghcr.io/falcondev-oss/actions-runner:2.338.2@sha256:45492c3e7f1490f1607282283dfee5c41d61728ca1d13b46f06b80ada585fd7a
 
 ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
@@ -28,9 +28,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # renovate: datasource=node-version depName=node
-ARG NODE_VERSION=24.23.0
+ARG NODE_VERSION=24.24.0
 # renovate: datasource=github-tags depName=aws/aws-cli
-ARG AWSCLI_VERSION=2.43.2
+ARG AWSCLI_VERSION=2.43.7
 RUN set -eux; \
     case "${TARGETARCH}" in \
         amd64) node_arch=x64; aws_arch=x86_64 ;; \
