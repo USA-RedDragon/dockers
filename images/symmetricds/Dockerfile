@@ -1,4 +1,4 @@
-FROM jumpmind/symmetricds:3.18.4@sha256:b2fa8c0cf8e3acad0dab55e0a3c6b9d5e92ad92b0a9aa9d43071b10b00eb154d
+FROM jumpmind/symmetricds:3.18.5@sha256:5a1fe231a54eb0c62406dea14a654ecbf942d6ce5d9211b1665d25e59151e018
 
 RUN apk add --no-cache tini
 
