@@ -1,8 +1,8 @@
-FROM ghcr.io/bdd/runitor:v1.4.1-alpine@sha256:6615cb301e31efeab3f6084b66972bd66da3fe484356e2c912a3814229b02079 AS runitor
+FROM ghcr.io/bdd/runitor:v1.4.1-alpine@sha256:c9af2f9581126e1ba51b7a831ed4478629c9c065886bde62e49b37e7b36ee269 AS runitor
 
 FROM ghcr.io/gabe565/moreutils:0.6.1@sha256:ae74fb352762709efdb79a67d1b51ab78d6fd04b2e39eb6d53e218674e7dc4e5 AS moreutils
 
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS go-deps
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS go-deps
 WORKDIR /app
 
 COPY go.mod go.sum ./
