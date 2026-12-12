@@ -90,7 +90,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends bzip2 rsync xz-
 # renovate: datasource=github-tags depName=alsa-project/alsa-lib
 ARG ALSA_LIB_VERSION=1.2.16
 # renovate: datasource=github-releases depName=eudev-project/eudev
-ARG EUDEV_VERSION=3.3.0
+ARG EUDEV_VERSION=3.3.2
 ARG LINUX_VERSION=4.19.325
 
 RUN set -eux; \
