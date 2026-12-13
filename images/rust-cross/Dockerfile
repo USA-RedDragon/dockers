@@ -30,6 +30,11 @@ RUN printf '%s\n' \
     'OUTPUT = /opt/cross' \
     > config.mak.base
 
+# Fetch and unpack the GNU and musl sources once here. Each toolchain stage
+# below otherwise downloads the same tarballs itself, ten at a time, and the
+# mirror times those runners out (curl exit 28 on mpfr in CI).
+RUN cp config.mak.base config.mak && make extract_all && rm config.mak
+
 # Each toolchain builds in its own stage so BuildKit can run them in parallel.
 
 FROM toolchain-base AS build-mips
