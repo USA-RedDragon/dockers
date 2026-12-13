@@ -138,9 +138,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # renovate: sha: datasource=git-refs depName=osxcross packageName=https://github.com/tpoechtrager/osxcross branch=master
-ARG OSXCROSS_SHA=e6ab3fa7423f9235ce9ed6381d6d3af191b46b59
+ARG OSXCROSS_SHA=b33c43447090a204d16faa54b0cbeccd063b8c5c
 
-ARG DARWIN_SDK_VERSION=26.4
+ARG DARWIN_SDK_VERSION=27.2
 ARG DARWIN_OSX_VERSION_MIN=10.13
 
 RUN --mount=type=secret,id=DARWIN_SDK_URL --mount=type=secret,id=IOS_SDK_URL --mount=type=secret,id=IOS_SIMULATOR_SDK_URL \
@@ -157,7 +157,6 @@ RUN --mount=type=secret,id=DARWIN_SDK_URL \
     && git fetch --depth 1 origin ${OSXCROSS_SHA} \
     && git checkout FETCH_HEAD \
     && curl -fsSLo tarballs/MacOSX${DARWIN_SDK_VERSION}.sdk.tar.bz2 "$(cat /run/secrets/DARWIN_SDK_URL)" \
-    && sed -i '/\*) echo "Unsupported SDK"/i\  26.4*) TARGET=darwin25.4;   SUPPORTED_ARCHS="arm64 arm64e x86_64 x86_64h"; NEED_TAPI_SUPPORT=1; OSX_VERSION_MIN_INT=10.13 ;;' build.sh \
     && UNATTENDED=1 SDK_VERSION="${DARWIN_SDK_VERSION}" OSX_VERSION_MIN="${DARWIN_OSX_VERSION_MIN}" ./build.sh \
     && mv target /opt/osxcross && mv tools /opt/osxcross/ \
     && rm -rf /tmp/osxcross
@@ -181,7 +180,7 @@ COPY --from=build-musl-libs /opt/cross/ /opt/cross/
 COPY --from=build-osxcross /opt/osxcross/ /opt/osxcross/
 COPY --from=build-osxcross /opt/ios-sdk/ /opt/ios-sdk/
 
-ARG DARWIN_SDK_VERSION=25.4
+ARG DARWIN_SDK_VERSION=27.2
 ENV IOS_SDKROOT=/opt/ios-sdk/iPhoneOS.sdk
 ENV IOS_SIMULATOR_SDKROOT=/opt/ios-sdk/iPhoneSimulator.sdk
 
@@ -319,25 +318,25 @@ ENV CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
     PKG_CONFIG_PATH_armv7_unknown_linux_musleabihf=/opt/cross/arm-linux-musleabihf/lib/pkgconfig \
     PKG_CONFIG_PATH_riscv64gc_unknown_linux_musl=/opt/cross/riscv64-linux-musl/lib/pkgconfig
 
-ENV CC_x86_64_apple_darwin=x86_64-apple-darwin25.4-clang \
-    CXX_x86_64_apple_darwin=x86_64-apple-darwin25.4-clang++ \
-    AR_x86_64_apple_darwin=x86_64-apple-darwin25.4-ar \
-    CC_aarch64_apple_darwin=arm64-apple-darwin25.4-clang \
-    CXX_aarch64_apple_darwin=arm64-apple-darwin25.4-clang++ \
-    AR_aarch64_apple_darwin=arm64-apple-darwin25.4-ar
+ENV CC_x86_64_apple_darwin=x86_64-apple-darwin27.2-clang \
+    CXX_x86_64_apple_darwin=x86_64-apple-darwin27.2-clang++ \
+    AR_x86_64_apple_darwin=x86_64-apple-darwin27.2-ar \
+    CC_aarch64_apple_darwin=arm64-apple-darwin27.2-clang \
+    CXX_aarch64_apple_darwin=arm64-apple-darwin27.2-clang++ \
+    AR_aarch64_apple_darwin=arm64-apple-darwin27.2-ar
 
 RUN <<__DOCKER_EOF__
 cat <<'__EOF__' > /usr/local/bin/arm64-apple-ios-sim-clang
 #!/bin/sh
 V="${IPHONEOS_DEPLOYMENT_TARGET:-13.0}"
-exec clang -target "arm64-apple-ios${V}-simulator" -isysroot "$IOS_SIMULATOR_SDKROOT" -mios-version-min="$V" -fuse-ld=/opt/osxcross/bin/arm64-apple-darwin25.4-ld "$@"
+exec clang -target "arm64-apple-ios${V}-simulator" -isysroot "$IOS_SIMULATOR_SDKROOT" -mios-version-min="$V" -fuse-ld=/opt/osxcross/bin/arm64-apple-darwin27.2-ld "$@"
 __EOF__
 chmod +x /usr/local/bin/arm64-apple-ios-sim-clang
 
 cat <<'__EOF__' > /usr/local/bin/arm64-apple-ios-clang
 #!/bin/sh
 V="${IPHONEOS_DEPLOYMENT_TARGET:-13.0}"
-exec clang -target "arm64-apple-ios${V}" -isysroot "$IOS_SDKROOT" -mios-version-min="$V" -fuse-ld=/opt/osxcross/bin/arm64-apple-darwin25.4-ld "$@"
+exec clang -target "arm64-apple-ios${V}" -isysroot "$IOS_SDKROOT" -mios-version-min="$V" -fuse-ld=/opt/osxcross/bin/arm64-apple-darwin27.2-ld "$@"
 __EOF__
 chmod +x /usr/local/bin/arm64-apple-ios-clang
 
