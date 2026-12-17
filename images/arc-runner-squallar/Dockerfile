@@ -1,7 +1,7 @@
 # Squallar CI runner: arc-runner plus the Rust toolchain, wasm tooling, GPU
 # and audio libs, headless browsers, and the xar/autotools chain that the
 # rustdar workflows (test, web, clippy, build) expect on squallar-runner-set-*.
-FROM ghcr.io/usa-reddragon/arc-runner:2.338.2@sha256:615cedc28230c4bf2e4578e1a9892a85bbe0a5252fa1ed8c1159e43805a32c99
+FROM ghcr.io/usa-reddragon/arc-runner:2.338.2@sha256:04a4cbc1d5dcf168850dc4a6f4496d235c1ad6da91abb36dd2c25b5907128802
 
 ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
@@ -87,7 +87,7 @@ RUN set -eux; \
     cargo --version
 
 # renovate: datasource=crate depName=wasm-pack
-ARG WASM_PACK_VERSION=0.15.1
+ARG WASM_PACK_VERSION=0.15.2
 # renovate: datasource=crate versioning=regex:^(?<major>0)\.(?<minor>8)\.(?<patch>\d+)$ depName=cargo-llvm-cov
 ARG CARGO_LLVM_COV_VERSION=0.8.7
 RUN set -eux; \
