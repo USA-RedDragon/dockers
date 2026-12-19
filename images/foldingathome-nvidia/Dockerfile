@@ -1,4 +1,4 @@
-FROM ghcr.io/usa-reddragon/foldingathome:v8.5.6@sha256:a3094f77bc6ff0b9adbe5d0100600a71d14e4eba09a90a0cf7edcc4a73c66e03
+FROM ghcr.io/usa-reddragon/foldingathome:v8.5.6@sha256:98906a54405807b9f78f2c968fb265e3a4bac935a842600a6847fbbfa40c9a0e
 
 USER root
 
