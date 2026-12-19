@@ -1,11 +1,11 @@
-FROM ubuntu:24.04@sha256:cd1dba651b3080c3686ecf4e3c4220f026b521fb76978881737d24f200828b2b
+FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 
 ARG DEBIAN_FRONTEND=noninteractive
 
 # renovate: datasource=github-releases depName=indilib/indi
-ARG INDI_VERSION=v2.1.9
+ARG INDI_VERSION=v2.2.6.1
 # renovate: datasource=github-releases depName=indilib/indi-3rdparty
-ARG INDI_3RD_PARTY_VERSION=v2.1.9.1
+ARG INDI_3RD_PARTY_VERSION=v2.2.6.1
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --no-install-suggests \
