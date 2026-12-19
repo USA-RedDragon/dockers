@@ -1,7 +1,7 @@
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS builder
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS builder
 
 # renovate: datasource=gitlab-tags depName=free-astro/siril
-ARG SIRIL_VERSION=1.4.5
+ARG SIRIL_VERSION=1.4.6
 
 RUN apk add --no-cache \
         build-base \
@@ -64,7 +64,7 @@ RUN scanelf --needed --nobanner --format '%n#p' --recursive /out/usr \
           done > /out/runtime-deps \
     && cat /out/runtime-deps
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 COPY --from=builder /out/runtime-deps /tmp/runtime-deps
 RUN apk add --no-cache ca-certificates $(cat /tmp/runtime-deps) \
