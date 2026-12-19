@@ -7,7 +7,7 @@ RUN apt-get update \
 COPY fakepci.c /src/fakepci.c
 RUN gcc -O2 -shared -fPIC -o /src/libfakepci.so /src/fakepci.c -ldl
 
-FROM ghcr.io/usa-reddragon/foldingathome-nvidia:v8.5.6@sha256:07f3a8e2ff89f64ae154b17fdb4046a60bb29a7d8baa52794d82d5387969ff1a AS base
+FROM ghcr.io/usa-reddragon/foldingathome-nvidia:v8.5.6@sha256:0a7e3435e390e52d12e2356ba824e7697f0207f9aa5cabb1a2b87d8625961458 AS base
 
 USER root
 
