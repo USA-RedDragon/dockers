@@ -1,3 +1,3 @@
 #!/bin/sh
 # renovate: datasource=gitlab-tags depName=free-astro/siril
-export VERSION=1.4.5
+export VERSION=1.4.6
