@@ -1,0 +1,65 @@
+diff --git a/src/cfgparser/olsrd_conf.c b/src/cfgparser/olsrd_conf.c
+--- a/src/cfgparser/olsrd_conf.c
++++ b/src/cfgparser/olsrd_conf.c
+@@ -1056,7 +1056,7 @@ olsrd_free_cnf(struct olsrd_config **cnfVariableAddress)
+     free(plugin);
+   }
+
+-  free(cnf->pidfile);
++  /* The -pidfile value is borrowed from argv in cli.c. */
+   cnf->pidfile = NULL;
+
+   free(cnf->configuration_file);
+diff --git a/src/main.c b/src/main.c
+index ce528901..dc944649 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -186,6 +186,20 @@ static void olsr_shutdown_messages(void) {
+   }
+ }
+
++/* musl defers dlclose destructors until exit. Dynamically loaded plugins
++ * finalize before the executable and still use olsr_cnf and their timers.
++ * Do not tear down partially initialized state on early startup exits. */
++static bool shutdown_complete;
++
++static void __attribute__((destructor)) olsr_free_shutdown_state(void)
++{
++  if (shutdown_complete) {
++    olsr_flush_timers();
++    olsr_delete_all_cookies();
++    olsrd_free_cnf(&olsr_cnf);
++  }
++}
++
+ /**
+  *Function called at shutdown. Signal handler
+  *
+@@ -295,9 +309,6 @@ static void olsr_shutdown(int signo __attribute__ ((unused)))
+ #endif /* __linux__ */
+   }
+
+-  /* stop and cleanup any remaining timers */
+-  olsr_flush_timers();
+-
+   /* Closing plug-ins */
+   olsr_close_plugins();
+
+@@ -340,16 +351,12 @@ static void olsr_shutdown(int signo __attribute__ ((unused)))
+   }
+ #endif /* !defined WINCE */
+
+-  /* Free cookies and memory pools attached. */
+-  OLSR_PRINTF(0, "Free all memory...\n");
+-  olsr_delete_all_cookies();
+-
+   olsr_syslog(OLSR_LOG_INFO, "%s stopped", olsrd_version);
+
+   OLSR_PRINTF(1, "\n <<<< %s - terminating >>>>\n           http://www.olsr.org\n", olsrd_version);
+
+   exit_value = olsr_cnf->exit_value;
+-  olsrd_free_cnf(&olsr_cnf);
++  shutdown_complete = true;
+
+   /* close the log */
+   olsr_closelog();

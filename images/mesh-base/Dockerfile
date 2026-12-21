@@ -14,10 +14,12 @@ RUN apk add --no-cache \
     make \
     musl-dev
 
-# Build and install olsrd
+# musl defers plugin destructors until exit (OLSR/olsrd#115).
+COPY olsrd-shutdown.patch ./
 RUN git clone https://github.com/USA-RedDragon/olsrd.git \
     && cd olsrd \
     && git checkout "${OLSRD_VERSION}" \
+    && git apply ../olsrd-shutdown.patch \
     && make prefix=/usr \
     && make prefix=/usr DESTDIR=/out install arprefresh_install txtinfo_install jsoninfo_install dot_draw_install watchdog_install nameservice_install \
     && cd .. \
