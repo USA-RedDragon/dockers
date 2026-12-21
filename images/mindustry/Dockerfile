@@ -12,6 +12,8 @@ RUN apk add --no-cache --virtual .build-deps \
 
 FROM amazoncorretto:25.0.5-alpine3.22@sha256:d693ce72ed3fae19ca83ce73453ed553d634919d536604c642fa5f6336534995
 
+RUN apk upgrade --no-cache libcrypto3 libssl3 zlib
+
 COPY --from=downloader /mindustry-server.jar /mindustry-server.jar
 
 COPY entrypoint.sh /entrypoint.sh
