@@ -10,6 +10,8 @@ on:
     - cron: '0 12 * * 1'  # Mondays 12:00 UTC
   workflow_dispatch:
 
+permissions: {}
+
 concurrency:
   group: '${{ github.workflow }} @ ${{ github.ref }}'
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -18,6 +20,9 @@ jobs:
   generate-matrix:
     name: Generate job matrices
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       matrix: ${{ steps.all.outputs.matrix || steps.images.outputs.matrix }}
     steps:
@@ -58,6 +63,8 @@ jobs:
       matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
     if: ${{ fromJson(needs.generate-matrix.outputs.matrix).include[0] }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check for .version.sh under images/${{ matrix.image }}
@@ -85,7 +92,7 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@0fb93b8f577291dce0643e2d0eb796d77ad62e3d # arm-runner fix, reusable-actions#10
+    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@fef388433a53bf1b66ba5f578496e5acd431bac5 # v2.0.42
     with:
       push: ${{ github.event_name != 'pull_request' }}
       context: images/${{ matrix.image }}
