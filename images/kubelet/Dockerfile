@@ -20,6 +20,7 @@ RUN apt-get update \
         nftables \
         socat \
         util-linux \
+    && apt-get -y --only-upgrade upgrade \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /kubelet /usr/local/bin/kubelet
