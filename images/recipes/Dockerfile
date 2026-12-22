@@ -1,3 +1,6 @@
+# The upstream workflow builds Vue before Docker; reuse only the exact release's generated frontend assets.
+FROM ghcr.io/tandoorrecipes/recipes:1.5.35@sha256:188da7487f777101c6abe996284df7966d9dd58c9b676447d5f880a5268a4393 AS frontend
+
 # Tandoor's native Python extensions build on CI's amd64 and arm64 runners.
 FROM docker.io/library/python:3.12.16-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 AS source
 ARG TANDOOR_VERSION=1.5.35
@@ -37,4 +40,8 @@ RUN --mount=type=bind,from=source,source=/opt/recipes,target=/mnt/src \
     venv/bin/python version.py; \
     rm -rf .git; \
     chmod +x boot.sh
+COPY --from=frontend /opt/recipes/vue/webpack-stats.json /opt/recipes/vue/webpack-stats.json
+COPY --from=frontend /opt/recipes/cookbook/static/vue/ /opt/recipes/cookbook/static/vue/
+COPY --from=frontend /opt/recipes/cookbook/templates/sw.js /opt/recipes/cookbook/templates/sw.js
+RUN --mount=type=bind,source=tests,target=/probe /opt/recipes/venv/bin/python /probe/probe.py
 ENTRYPOINT ["/opt/recipes/boot.sh"]
