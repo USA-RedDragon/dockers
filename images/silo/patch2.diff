@@ -1,0 +1,144 @@
+diff --git a/cmd/metacache-nfs_test.go b/cmd/metacache-nfs_test.go
+new file mode 100644
+index 0000000..a492bea
+--- /dev/null
++++ b/cmd/metacache-nfs_test.go
+@@ -0,0 +1,62 @@
++package cmd
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"syscall"
++	"testing"
++)
++
++func TestNFSWalkReopen(t *testing.T) {
++	stale := fmt.Errorf("read xl.meta: %w", &os.PathError{Op: "read", Path: "xl.meta", Err: syscall.ESTALE})
++	for _, tc := range []struct {
++		name                string
++		enabled             bool
++		first, second, want error
++		calls               int
++	}{
++		{"overwrite", true, stale, nil, nil, 2},
++		{"deleted", true, stale, os.ErrNotExist, os.ErrNotExist, 2},
++		{"missing", true, os.ErrNotExist, nil, os.ErrNotExist, 1},
++		{"persistent stale", true, stale, stale, stale, 2},
++		{"other error", true, syscall.EIO, nil, syscall.EIO, 1},
++		{"off", false, stale, nil, stale, 1},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			calls := 0
++			read := func(ctx context.Context, path string) ([]byte, error) {
++				calls++
++				if path != "xl.meta" || calls > tc.calls {
++					t.Fatal("unexpected read", path, calls)
++				}
++				if calls == 1 {
++					return nil, tc.first
++				}
++				if tc.second != nil {
++					return nil, tc.second
++				}
++				return []byte("new"), nil
++			}
++			data, err := readWalkMetadata(t.Context(), "xl.meta", tc.enabled, read)
++			if calls != tc.calls || !errors.Is(err, tc.want) || (err == nil && string(data) != "new") {
++				t.Fatalf("calls=%d err=%v data=%s", calls, err, data)
++			}
++		})
++	}
++}
++
++func TestNFSWalkOptIn(t *testing.T) {
++	for _, tc := range []struct {
++		fs, setting string
++		want        bool
++	}{
++		{"NFS", "on", true}, {"NFS", "", false}, {"NFS", "true", false}, {"EXT4", "on", false}, {"UNKNOWN", "on", false},
++	} {
++		t.Setenv("_MINIO_NFS_ZFS_WALK", tc.setting)
++		if got := useNFSZFSWalk(tc.fs); got != tc.want {
++			t.Errorf("fs=%s option=%q: got %v", tc.fs, tc.setting, got)
++		}
++	}
++}
+diff --git a/cmd/metacache-walk.go b/cmd/metacache-walk.go
+index 6fee36d..2df264b 100644
+--- a/cmd/metacache-walk.go
++++ b/cmd/metacache-walk.go
+@@ -25,6 +25,7 @@ import (
+ 	"path"
+ 	"sort"
+ 	"strings"
++	"syscall"
+ 
+ 	"github.com/google/uuid"
+ 	"github.com/minio/minio/internal/grid"
+@@ -75,6 +76,23 @@ const (
+ 	ext4 = "EXT4"
+ )
+ 
++// Opt in only on a single-writer export with coherent directory attributes,
++// nlink == 2 + immediate subdirectories, and capacity for concurrent reads.
++// NFS itself guarantees neither the backend's link semantics nor its speed.
++func useNFSZFSWalk(fs string) bool {
++	return fs == "NFS" && os.Getenv("_MINIO_NFS_ZFS_WALK") == "on"
++}
++
++// An atomic replacement can invalidate the file handle between open and read.
++// Reopen once by name. Propagate missing, persistent stale and other errors.
++func readWalkMetadata(ctx context.Context, path string, nfs bool, read func(context.Context, string) ([]byte, error)) ([]byte, error) {
++	buf, err := read(ctx, path)
++	if nfs && err != nil && errors.Is(err, syscall.ESTALE) && ctx.Err() == nil {
++		return read(ctx, path)
++	}
++	return buf, err
++}
++
+ // partOnlyDirectory proves a leaf has neither descendants nor object metadata.
+ func partOnlyDirectory(dir string, legacy bool) bool {
+ 	if dirLinkCount(dir) != 2 {
+@@ -236,7 +254,8 @@ func (s *xlStorage) WalkDir(ctx context.Context, opts WalkDirOptions, wr io.Writ
+ 	if !validListBaseDir(opts.BaseDir) {
+ 		return errFileAccessDenied
+ 	}
+-	legacyFS := s.fsType != xfs && s.fsType != ext4
++	nfsWalk := useNFSZFSWalk(s.fsType)
++	legacyFS := s.fsType != xfs && s.fsType != ext4 && !nfsWalk
+ 	metaWalk := opts.Bucket == minioMetaBucket
+ 
+ 	s.RLock()
+@@ -303,10 +322,10 @@ func (s *xlStorage) WalkDir(ctx context.Context, opts WalkDirOptions, wr io.Writ
+ 			s.walkReadMu.Lock()
+ 			defer s.walkReadMu.Unlock()
+ 		}
+-		buf, err := s.readMetadata(ctx, path)
++		buf, err := readWalkMetadata(ctx, path, nfsWalk, s.readMetadata)
+ 		diskHealthCheckOK(ctx, err)
+ 		if tryLegacy && legacy && (osIsNotExist(err) || isSysErrIsDir(err)) {
+-			buf, err = s.readMetadata(ctx, strings.TrimSuffix(path, xlStorageFormatFile)+xlStorageFormatFileV1)
++			buf, err = readWalkMetadata(ctx, strings.TrimSuffix(path, xlStorageFormatFile)+xlStorageFormatFileV1, nfsWalk, s.readMetadata)
+ 			diskHealthCheckOK(ctx, err)
+ 		}
+ 		if ctx.Err() != nil {
+diff --git a/cmd/xl-storage.go b/cmd/xl-storage.go
+index 343450f..fefb4e8 100644
+--- a/cmd/xl-storage.go
++++ b/cmd/xl-storage.go
+@@ -273,8 +273,10 @@ func newXLStorage(ep Endpoint, cleanUp bool) (s *xlStorage, err error) {
+ 	// We stagger listings only on HDDs.
+ 	if info.Rotational == nil || *info.Rotational {
+ 		s.rotational = true
+-		s.walkMu = &sync.Mutex{}
+-		s.walkReadMu = &sync.Mutex{}
++		if !useNFSZFSWalk(s.fsType) {
++			s.walkMu = &sync.Mutex{}
++			s.walkReadMu = &sync.Mutex{}
++		}
+ 	}
+ 
+ 	if cleanUp {

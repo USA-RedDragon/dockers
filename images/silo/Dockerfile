@@ -4,8 +4,8 @@ ARG SILO_VERSION=RELEASE.2026-12-16T00-00-00Z
 ARG SILO_COMMIT=863e1f307ed264f79dbb4a54f49e31d99c9c9e2e
 RUN git clone --depth=1 --branch "$SILO_VERSION" https://github.com/pgsty/silo.git . && \
     test "$(git rev-parse HEAD)" = "$SILO_COMMIT"
-COPY patch.diff /build/patch.diff
-RUN git apply /build/patch.diff && go mod download
+COPY patch.diff patch2.diff /build/
+RUN git apply /build/patch.diff && git apply /build/patch2.diff && go mod download
 ARG TARGETARCH
 RUN stamp=$(printf '%s' "${SILO_VERSION#RELEASE.}" | sed 's/T\(..\)-\(..\)-/T\1:\2:/') && \
     flags=$(MINIO_RELEASE=RELEASE go run buildscripts/gen-ldflags.go "$stamp") && \
