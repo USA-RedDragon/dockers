@@ -1,4 +1,4 @@
-# CrowdSec patched image
+# CrowdSec image
 
 Temporary Alpine-based CrowdSec image with one OS-package upgrade layer to
 address zlib CVE-2026-4738. It retains upstream's entrypoint and BusyBox `nc`,

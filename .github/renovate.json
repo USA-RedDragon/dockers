@@ -98,11 +98,11 @@
       "description": "Review runtime image changes together with the exact upstream Go source and its build flags",
       "matchManagers": ["dockerfile"],
       "matchFileNames": [
-        "images/golink-patched/Dockerfile",
-        "images/external-dns-provider-adguard-patched/Dockerfile",
-        "images/generic-device-plugin-patched/Dockerfile",
-        "images/thanos-patched/Dockerfile",
-        "images/node-feature-discovery-patched/Dockerfile"
+        "images/golink/Dockerfile",
+        "images/external-dns-provider-adguard/Dockerfile",
+        "images/generic-device-plugin/Dockerfile",
+        "images/thanos/Dockerfile",
+        "images/node-feature-discovery/Dockerfile"
       ],
       "matchPackageNames": [
         "ghcr.io/tailscale/golink",
