@@ -29,3 +29,9 @@ RUN --mount=type=bind,from=python,source=/usr/local,target=/mnt/python \
     /usr/local/bin/python -m pip --python /opt/venv/bin/python install --no-deps --no-cache-dir --upgrade \
       anyio==4.14.2 certifi==2026.10.18 pillow==13.0.0; \
     /opt/venv/bin/python -c 'import cv2, pathlib, re, subprocess; info=cv2.getBuildInformation(); print("\n".join(line for line in info.splitlines() if "FFMPEG" in line or "Video I/O" in line)); assert not re.search(r"^\s*FFMPEG:\s+YES\b", info, re.M); p=pathlib.Path(cv2.__file__).parent; so=next(p.glob("cv2*.so")); assert not re.search(r"libav(codec|format|util)|libswscale", subprocess.check_output(["ldd", str(so)], text=True))'
+
+# 25.1.0 can deadlock the first worker at fork when its control thread is active.
+# 25.2.0 includes https://github.com/benoitc/gunicorn/pull/3520.
+RUN --mount=type=bind,source=tests,target=/fixture \
+    /usr/local/bin/python -m pip --python /opt/venv/bin/python install --no-deps --no-cache-dir --upgrade gunicorn==25.2.0 \
+    && /opt/venv/bin/python /fixture/probe.py
