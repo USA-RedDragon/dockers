@@ -1,3 +1,4 @@
+# Tandoor's native Python extensions build on CI's amd64 and arm64 runners.
 FROM docker.io/library/python:3.12.16-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 AS source
 ARG TANDOOR_VERSION=1.5.35
 ARG TANDOOR_COMMIT=cd2c4b35df6f3aafa957a02a515c0a9d0a33fe97
