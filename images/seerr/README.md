@@ -1,0 +1,7 @@
+# Seerr
+
+Temporary security rebuild of Seerr `v3.5.1` for `linux/amd64` and `linux/arm64`. The pinned Seerr image supplies the runtime configuration and application files; its exact OCI source revision supplies the build tree. `dependencies.patch` changes only `package.json` and the pnpm 10.24.0 lockfile. Next 16.4.1 is installed and the application rebuilt with it so the generated `.next` and server output agree with the runtime dependencies. The build and runtime use the same Node 22.23.4 Alpine release as upstream.
+
+The patch updates cross-spawn, Handlebars, proxy-addr and tar in Seerr's pnpm graph as well as Next. It also redirects the two versionless Next `dist/compiled` entrypoints that would otherwise retain their older embedded cross-spawn and tar implementations, to those same fixed pnpm packages. Handlebars remains installed for the existing `email-templates` optional peer. The runtime additionally upgrades Alpine's zlib and updates the separate cross-spawn bundled with npm, retaining its npm-specific nested dependency directory. Native production dependencies install on the target platform.
+
+To update or retire this derivative, check the upstream immutable image with Grype first. Do not move the base digest without rechecking the OCI source revision, dependency patch applicability and runtime contract. Verify both architectures and scan each published digest before repinning a deployment. No application source or database migration changes are intended.
