@@ -95,6 +95,26 @@
       "groupName": "{{parentDir}}"
     },
     {
+      "description": "Review runtime image changes together with the exact upstream Go source and its build flags",
+      "matchManagers": ["dockerfile"],
+      "matchFileNames": [
+        "images/golink-patched/Dockerfile",
+        "images/external-dns-provider-adguard-patched/Dockerfile",
+        "images/generic-device-plugin-patched/Dockerfile",
+        "images/thanos-patched/Dockerfile",
+        "images/node-feature-discovery-patched/Dockerfile"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/tailscale/golink",
+        "ghcr.io/muhlba91/external-dns-provider-adguard",
+        "ghcr.io/squat/generic-device-plugin",
+        "quay.io/thanos/thanos",
+        "registry.k8s.io/nfd/node-feature-discovery"
+      ],
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "One automerge PR for all workflow action bumps",
       "matchManagers": [
         "github-actions"
