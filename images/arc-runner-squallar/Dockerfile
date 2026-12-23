@@ -1,7 +1,9 @@
 # Squallar CI runner: arc-runner plus the Rust toolchain, wasm tooling, GPU
 # and audio libs, headless browsers, and the xar/autotools chain that the
 # rustdar workflows (test, web, clippy, build) expect on squallar-runner-set-*.
-FROM ghcr.io/usa-reddragon/arc-runner:2.339.0@sha256:ca816ca37eb4d2ba1657580c0bd4adfb02ea642760db12733f9fb8cfeb13d3a4
+FROM docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
+
+FROM ghcr.io/usa-reddragon/arc-runner:2.339.0@sha256:20e7c725df184f60dd188bb5ca84b24fe215c3dd0504747b488d4a05cd6fc62b
 
 ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
@@ -20,8 +22,11 @@ RUN apt-get update \
         autoconf \
         automake \
         libtool \
-        rclone \
     && rm -rf /var/lib/apt/lists/*
+
+# Ubuntu Noble's rclone is built with an obsolete Go toolchain.
+COPY --from=rclone /usr/local/bin/rclone /usr/bin/rclone
+RUN rclone version
 
 RUN install -d -m 0755 /etc/apt/keyrings \
     && curl -fsSL --retry 5 https://packages.mozilla.org/apt/repo-signing-key.gpg \
