@@ -3,7 +3,7 @@
 # rustdar workflows (test, web, clippy, build) expect on squallar-runner-set-*.
 FROM docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
 
-FROM ghcr.io/usa-reddragon/arc-runner:2.339.0@sha256:20e7c725df184f60dd188bb5ca84b24fe215c3dd0504747b488d4a05cd6fc62b
+FROM ghcr.io/usa-reddragon/arc-runner:2.339.0@sha256:1f7f2a6f68cf44cc99df7cd3ef3b6b83d0a6cdc87097482c940bf7110dc60a9c
 
 ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
@@ -63,7 +63,7 @@ USER runner
 ARG RUSTUP_VERSION=1.29.4
 
 # renovate: datasource=github-releases depName=rust-lang/rust
-ARG RUST_VERSION=1.100.1
+ARG RUST_VERSION=1.101.0
 ARG RUST_NIGHTLY=nightly-2026-08-15
 
 ENV RUSTUP_HOME=/home/runner/.rustup \
