@@ -1,5 +1,5 @@
 # Renovate tracks the upstream tag and digest through its Dockerfile manager.
-FROM ghcr.io/gabe565/linx-server:beta@sha256:eb8ffc6b8a91d44c3b67624f03dbed3a864e701029f999469e55159f2e2b5cdd
+FROM ghcr.io/gabe565/linx-server:beta@sha256:1ee9762806d6454cf51f68768209fcec312919c5d2083eea6ef01a1a66c4faba
 
 USER root
 RUN apk upgrade --no-cache
