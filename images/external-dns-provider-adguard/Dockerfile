@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.27.5 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
 WORKDIR /work
 ARG TARGETOS TARGETARCH TARGETVARIANT
 # Keep the source revision and version in sync with the pinned runtime image.

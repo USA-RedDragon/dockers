@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.19
+# syntax=docker/dockerfile:1.19@sha256:b6afd42430b15f2d2a4c5a02b919e98a525b785b1aaff16747d2f623364e39b6
 # Adapted from blakeblackshear/frigate v0.18.2 docker/main/Dockerfile.
 # Intel Arc / amd64. Preserve CPython 3.11 for the upstream TFLite wheel.
 ARG PYTHON=python:3.11-slim-trixie@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf
