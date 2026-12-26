@@ -21,6 +21,6 @@ RUN curl -fsSL https://codeload.github.com/grpc-ecosystem/grpc-health-probe/tar.
     && go get golang.org/x/net@v0.60.0 && go mod tidy \
     && CGO_ENABLED=0 go build -mod=readonly -ldflags '-w -X main.versionTag=0.4.57' -o /out/grpc_health_probe .
 
-FROM docker.io/longhornio/longhorn-engine:v1.13.0@sha256:b0cc5090889d57705acd69c5106492992e84560170ac3bec4a1cc8dd3fe83ca6
+FROM docker.io/longhornio/longhorn-engine:v1.13.1@sha256:292e7aedc43c47c5a8d2625b8ec84287cce455c1d864c8a869d0a10b38d0342d
 RUN zypper -n ref SLE_BCI && zypper -n --no-refresh update -y -r SLE_BCI && zypper clean -a
 COPY --from=build /out/longhorn /out/longhorn-instance-manager /out/grpc_health_probe /usr/local/bin/
