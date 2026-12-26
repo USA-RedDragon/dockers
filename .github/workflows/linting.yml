@@ -54,7 +54,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: reviewdog/action-hadolint@a1cdd83bb88786e06c66709a6c7e0862c4ba575e # v1.57.0
+      - uses: reviewdog/action-hadolint@51420894b1014f78e75ada23c1a2732291ffc774 # v1.58.0
         with:
           reporter: github-pr-review
           github_token: ${{ secrets.github_token }}
@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint - Markdown
-        uses: reviewdog/action-markdownlint@75adfd11b700cea77130d08584e2706152ab28fd # v0.34.2
+        uses: reviewdog/action-markdownlint@65d8587b89a93695a687949f88b4829c9c2a49b8 # v0.34.3
         with:
           github_token: ${{ secrets.github_token }}
           reporter: github-pr-review
@@ -123,7 +123,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint - Yamllint
-        uses: reviewdog/action-yamllint@c2f70e76ff679ce6e071b134b5f4979678951fad # v1.26.3
+        uses: reviewdog/action-yamllint@884438037f62a3a1f821cb725a50a08e1e1af9b0 # v1.26.4
         with:
           github_token: ${{ secrets.github_token }}
           fail_level: error
@@ -139,7 +139,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint - Actionlint
-        uses: reviewdog/action-actionlint@baca625080939c679f32b67cc19d618524b0adc2 # v1.85.2
+        uses: reviewdog/action-actionlint@d45c560fb3782db3d1dfa463ee1922f9ece3efa5 # v1.85.3
         with:
           github_token: ${{ secrets.github_token }}
           fail_level: error
@@ -154,7 +154,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint - Misspell
-        uses: reviewdog/action-misspell@ebdfc4655a67997a255a63b9e4b71abf32c98e6b # v1.31.1
+        uses: reviewdog/action-misspell@e7d3587f2dc1c4648266ac00a4ab7142273e8300 # v1.31.2
         with:
           github_token: ${{ secrets.github_token }}
           fail_level: error
