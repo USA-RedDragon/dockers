@@ -11,5 +11,5 @@ RUN stamp=$(printf '%s' "${SILO_VERSION#RELEASE.}" | sed 's/T\(..\)-\(..\)-/T\1:
     flags=$(MINIO_RELEASE=RELEASE go run buildscripts/gen-ldflags.go "$stamp") && \
     CGO_ENABLED=0 GOARCH="$TARGETARCH" go build -p 8 -tags kqueue -trimpath -ldflags "$flags" -o /out/silo .
 
-FROM docker.io/pgsty/silo@sha256:e4c99e238f95c277084ff4ea3d1767cda5cd53739d1405d86f5bb6cfa5022d8f
+FROM docker.io/pgsty/silo@sha256:4689ceceda2aa0fd266c3c25036442a5c3af47abff78598a29c6df567c0942b8
 COPY --from=build /out/silo /usr/bin/silo
