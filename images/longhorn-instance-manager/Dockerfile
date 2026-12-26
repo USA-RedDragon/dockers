@@ -19,11 +19,11 @@ RUN curl -fsSL https://codeload.github.com/grpc-ecosystem/grpc-health-probe/tar.
     && go get golang.org/x/net@v0.60.0 && go mod tidy \
     && CGO_ENABLED=0 go build -mod=readonly -ldflags '-w -X main.versionTag=0.4.57' -o /out/grpc_health_probe .
 
-FROM python:3.11-slim@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf AS uv
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS uv
 RUN printf '%s\n' 'uv==0.13.4 --hash=sha256:05e4332791b4d55b6dde8695b7fa6079b26991519f44760887c5dfbd5ca4fe53 --hash=sha256:7b3cdf868e5415631fe797b648c0d6945d38d388f23367bdd0b6332e80a1fcb0 --hash=sha256:e90ab42825587821096cb0d071e387468da38cfa22818c91f9c0b3c0453048e8' >/tmp/uv.txt \
     && python -m pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes --prefix=/out -r /tmp/uv.txt
 
-FROM docker.io/longhornio/longhorn-instance-manager:v1.13.0@sha256:fc9e1c15e81988b04c146866ce7010b6df3a70f88302809bf53e19b27d1658a3
+FROM docker.io/longhornio/longhorn-instance-manager:v1.13.1@sha256:3525ad5b64c8de32d8d2f72a0660884140c4ea21adc0a6913f910cb7ae0475ce
 RUN zypper -n ref SLE_BCI && zypper -n --no-refresh update -y -r SLE_BCI && zypper clean -a \
     && rm -rf /usr/local/lib64/python3.11/site-packages/uv /usr/local/lib64/python3.11/site-packages/uv-0.12.20.dist-info
 COPY --from=build /out/longhorn-instance-manager /out/go-spdk-helper /out/grpc_health_probe /usr/local/bin/
