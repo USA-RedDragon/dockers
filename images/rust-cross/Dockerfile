@@ -1,4 +1,4 @@
-FROM debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS toolchain-base
+FROM debian:13.8-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS toolchain-base
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -131,7 +131,7 @@ RUN set -eux; \
     done; \
     rm -rf "$ksrc"
 
-FROM debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build-osxcross
+FROM debian:13.8-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build-osxcross
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -173,7 +173,7 @@ RUN --mount=type=secret,id=IOS_SDK_URL \
 RUN --mount=type=secret,id=IOS_SIMULATOR_SDK_URL \
     curl -fsSL "$(cat /run/secrets/IOS_SIMULATOR_SDK_URL)" | tar -xj -C /opt/ios-sdk
 
-FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -399,7 +399,7 @@ RUN apt-get update && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # renovate: datasource=crate depName=wasm-pack
-ARG WASM_PACK_VERSION=0.15.1
+ARG WASM_PACK_VERSION=0.15.2
 RUN cargo install wasm-pack --version "${WASM_PACK_VERSION}" --locked
 
 # renovate: datasource=crate depName=cargo-ndk
@@ -409,7 +409,7 @@ RUN cargo install cargo-ndk --version "${CARGO_NDK_VERSION}" --locked
 # renovate: datasource=github-releases depName=ziglang/zig
 ARG ZIG_VERSION=0.15.1
 # renovate: datasource=crate depName=cargo-zigbuild
-ARG CARGO_ZIGBUILD_VERSION=0.24.1
+ARG CARGO_ZIGBUILD_VERSION=0.25.1
 ARG TARGETARCH
 RUN apt-get update && \
     apt-get install -y --no-install-recommends curl xz-utils && \
