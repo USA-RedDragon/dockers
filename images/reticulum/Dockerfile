@@ -1,9 +1,9 @@
-FROM python:3.14.10-alpine3.23@sha256:f6a7dec95e6205059dccfcb07faca3ca38729ea35df01231caf1d127bacedec8
+FROM python:3.15.2-alpine3.23@sha256:32f06114a111c2467804d06194c5584f16804a78cfaf427fb1fcbb0b3391d0f1
 
 RUN apk upgrade --no-cache brotli-libs libcurl zlib
 
 # renovate: datasource=github-releases depName=markqvist/Reticulum
-ARG RNS_VERSION=1.5.5
+ARG RNS_VERSION=1.6.2
 
 RUN apk add --no-cache git
 
