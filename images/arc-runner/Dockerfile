@@ -30,7 +30,7 @@ RUN apt-get update \
 # renovate: datasource=node-version depName=node
 ARG NODE_VERSION=24.24.0
 # renovate: datasource=github-tags depName=aws/aws-cli
-ARG AWSCLI_VERSION=2.44.3
+ARG AWSCLI_VERSION=2.44.8
 RUN set -eux; \
     case "${TARGETARCH}" in \
         amd64) node_arch=x64; aws_arch=x86_64 ;; \
