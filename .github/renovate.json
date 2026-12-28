@@ -5,6 +5,22 @@
   ],
   "customManagers": [
     {
+      "description": "Immich versions come from GitHub releases. The old digest is dropped so CI builds the new version; the docker dependency then pins the new one",
+      "customType": "regex",
+      "managerFilePatterns": ["/^images\\/immich-(server|machine-learning)\\/Dockerfile$/"],
+      "matchStrings": ["FROM (?<depName>ghcr\\.io\\/immich-app\\/immich-(?:server|machine-learning)):(?<currentValue>v[^@\\s]+)(?:@sha256:[a-f0-9]{64})?"],
+      "packageNameTemplate": "immich-app/immich",
+      "datasourceTemplate": "github-releases",
+      "autoReplaceStringTemplate": "FROM {{{depName}}}:{{{newValue}}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^images\\/immich-(server|machine-learning)\\/\\.version\\.sh$/"],
+      "matchStrings": ["VERSION=(?<currentValue>v\\S+)"],
+      "depNameTemplate": "immich-app/immich",
+      "datasourceTemplate": "github-releases"
+    },
+    {
       "customType": "regex",
       "managerFilePatterns": ["/^images\\/silo\\/Dockerfile$/"],
       "matchStrings": ["ARG SILO_VERSION=(?<currentValue>RELEASE\\.\\S+)\\nARG SILO_COMMIT=(?<currentDigest>[a-f0-9]{40})\\n"],
@@ -101,6 +117,19 @@
         "pin"
       ],
       "groupName": "{{parentDir}}"
+    },
+    {
+      "description": "Keep an Immich version bump in the Dockerfile and .version.sh together",
+      "matchDatasources": ["github-releases"],
+      "matchPackageNames": ["immich-app/immich"],
+      "groupName": "{{parentDir}}"
+    },
+    {
+      "description": "Listing every Immich tag gets HTTP 429 from ghcr.io and fails the run. No tag matches this versioning, so only the digest of the current tag is looked up",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "versioning": "regex:^digest-only-(?<major>\\d+)$",
+      "groupName": "immich digests"
     },
     {
       "description": "Review runtime image changes together with the exact upstream Go source and its build flags",
