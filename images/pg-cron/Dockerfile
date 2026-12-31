@@ -1,4 +1,4 @@
-FROM jacob.pub/ghcr.io/cloudnative-pg/postgresql:18.7-system-bookworm@sha256:b4a8ce358648eddb037a62e9be3e9f6c0405e03259b8dfa77f971add775700c5 AS build
+FROM ghcr.io/cloudnative-pg/postgresql:18.7-system-bookworm@sha256:b4a8ce358648eddb037a62e9be3e9f6c0405e03259b8dfa77f971add775700c5 AS build
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates git postgresql-server-dev-18 && rm -rf /var/lib/apt/lists/*
