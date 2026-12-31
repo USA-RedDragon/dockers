@@ -5,6 +5,17 @@
   ],
   "customManagers": [
     {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^images\\/pg-cron\\/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG PG_CRON_VERSION=(?<currentValue>v\\S+)\\nARG PG_CRON_COMMIT=(?<currentDigest>[a-f0-9]{40})\\n"
+      ],
+      "depNameTemplate": "citusdata/pg_cron",
+      "datasourceTemplate": "github-tags"
+    },
+    {
       "description": "Immich versions come from GitHub releases. The old digest is dropped so CI builds the new version; the docker dependency then pins the new one",
       "customType": "regex",
       "managerFilePatterns": ["/^images\\/immich-(server|machine-learning)\\/Dockerfile$/"],
