@@ -1,4 +1,4 @@
-FROM docker.io/library/python:3.12.16-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS runtime
+FROM docker.io/library/python:3.15.3-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS runtime
 COPY requirements.txt /opt/aim-requirements.txt
 RUN apt-get update && apt-get -y --only-upgrade upgrade && rm -rf /var/lib/apt/lists/* \
     && python -m pip install --no-cache-dir --only-binary=:all: --no-binary=aim-ui -r /opt/aim-requirements.txt \
