@@ -1,5 +1,5 @@
 FROM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS go
-FROM registry.suse.com/bci/bci-base:15.7@sha256:a1bff75c7ab3d66c8423e3f2370838d5dbed077a4133e9f38a98d7525a630958 AS build
+FROM registry.suse.com/bci/bci-base:15.7@sha256:e3f4829885ac6b92665deb6a556e29d99efd540d4116adfbcca1b9c3cffc54b8 AS build
 COPY --from=go /usr/local/go /usr/local/go
 ENV PATH=/usr/local/go/bin:$PATH
 ENV CGO_ENABLED=1
