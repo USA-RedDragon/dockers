@@ -3,7 +3,7 @@
 # rustdar workflows (test, web, clippy, build) expect on squallar-runner-set-*.
 FROM docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
 
-FROM ghcr.io/usa-reddragon/arc-runner:2.339.0@sha256:1f7f2a6f68cf44cc99df7cd3ef3b6b83d0a6cdc87097482c940bf7110dc60a9c
+FROM ghcr.io/usa-reddragon/arc-runner:2.339.0@sha256:d95f61c5a603ac5af05062200e68637937d5001f9afd0d03c21b25d4ab8547f5
 
 ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
